@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+
+service ApikeyService {
+    rpc Create (CreateApikeyRequest) returns (Apikey) {}
+    rpc Retrieve(RetrieveApikeyRequest) returns (Apikey) {}
+    rpc FindByToken(FindApikeyByTokenRequest) returns (Apikey) {}
+    rpc Delete(DeleteApikeyRequest) returns (DeleteApikeyReply) {}
+    rpc List(ListApikeyRequest) returns (ListApikeyReply) {}
+}
+
+message CreateApikeyRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string name = 2 [(validate.rules).string.min_len = 1];
+}
+
+message RetrieveApikeyRequest {
+    string id = 1 [(validate.rules).string.min_len = 1];
+}
+
+message FindApikeyByTokenRequest {
+    string token = 1 [(validate.rules).string.min_len = 1];
+}
+
+message DeleteApikeyRequest {
+    string id = 1 [(validate.rules).string.min_len = 1];
+}
+
+message DeleteApikeyReply {
+    bool success = 1;
+}
+
+message Apikey {
+    string id = 1;
+    string name = 2;
+    string orgId = 3;
+    string token = 4;
+    google.protobuf.Timestamp createdAt = 10;
+    google.protobuf.Timestamp updatedAt = 11;
+}
+
+message ListApikeyRequest {
+    optional string cursor = 1; // cursor should imply direction, similar to prisma
+    int32 limit = 2;
+    optional string orgId = 3;
+}
+
+message ListApikeyReply {
+    repeated Apikey data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4; 
+    string startCursor = 5;
+    int64 total = 6;
+}

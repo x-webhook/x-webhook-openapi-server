@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+
+import "validate/validate.proto";
+
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+
+service EventTypeService {
+    rpc Create (CreateEventTypeRequest) returns (EventType) {}
+    rpc Retrieve(RetrieveEventTypeRequest) returns (EventType) {}
+    rpc RetrieveByName(RetrieveEventTypeByNameRequest) returns (EventType) {}
+	rpc Update(UpdateEventTypeRequest) returns (EventType) {}
+	rpc UpdateByName(UpdateEventTypeByNameRequest) returns (EventType) {}
+	rpc Delete(DeleteEventTypeRequest) returns (DeleteEventTypeReply) {}
+	rpc DeleteByName(DeleteEventTypeByNameRequest) returns (DeleteEventTypeReply) {}
+	rpc List(ListEventTypeRequest) returns (ListEventTypeReply) {}
+}
+
+message CreateEventTypeRequest {
+    string name = 1 [(validate.rules).string.min_len = 1];
+    optional string description = 2;
+    bytes schema = 3;
+    string orgId = 4 [(validate.rules).string.min_len = 1];
+    optional string appId = 5;
+}
+
+message RetrieveEventTypeRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string id = 2 [(validate.rules).string.min_len = 1];
+}
+
+message RetrieveEventTypeByNameRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string name= 2 [(validate.rules).string.min_len = 1];
+}
+
+message UpdateEventTypeRequest {
+    string id = 1 [(validate.rules).string.min_len = 1];
+    string orgId = 2 [(validate.rules).string.min_len = 1];
+    optional string name = 3 [(validate.rules).string.min_len = 1];
+    optional string description = 4;
+    optional string appId = 5;
+    bytes schema = 6;
+}
+
+message UpdateEventTypeByNameRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string name = 2 [(validate.rules).string.min_len = 1];
+    optional string description = 3;
+    optional string appId = 4;
+    bytes schema = 5;
+}
+message DeleteEventTypeRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string id = 2 [(validate.rules).string.min_len = 1];
+}
+
+message DeleteEventTypeByNameRequest {
+    string orgId = 1 [(validate.rules).string.min_len = 1];
+    string name = 2 [(validate.rules).string.min_len = 1];
+}
+
+message DeleteEventTypeReply {
+    bool success = 1;
+}
+
+message EventType {
+    string id = 1;
+    string name = 2;
+    string description = 3;
+    bytes schema = 4;
+    string orgId = 5;
+    string appId = 6;
+    google.protobuf.Timestamp createdAt = 11;
+    google.protobuf.Timestamp updatedAt = 12;
+}
+
+message ListEventTypeRequest {
+    optional string cursor = 1; // cursor should imply direction, similar to prisma
+    int32 limit = 2;
+    string orgId = 3;
+    optional string appId = 4;
+}
+
+message ListEventTypeReply {
+    repeated EventType data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4; 
+    string startCursor = 5;
+    int64 total = 6;
+}

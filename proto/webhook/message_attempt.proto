@@ -1,0 +1,66 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+service MessageAttemptService {
+    rpc Retrieve (RetrieveMessageAttemptRequest) returns (MessageAttempt){}
+    rpc List(ListMessageAttemptRequest) returns (ListMessageAttemptReply){}
+    rpc ResendWebhook(ResendWebhookRequest) returns (ResendWebhookReply){}
+}
+
+message MessageAttempt {
+    string id = 1;
+    string appId = 2;
+    string msgId = 3;
+    string orgId = 4;
+    string eventType = 5;
+    bytes payload = 6;
+    int64 payloadRetentionPeriod = 7;
+    string endpointId = 8;
+    string endpointUrl = 9;
+    map<string, string> customHeaders = 10;
+    string secret = 11;
+    string status = 12;
+    int32 responseStatusCode = 13;
+    string response = 14;
+    google.protobuf.Timestamp timestamp = 20;
+}
+
+message RetrieveMessageAttemptRequest {
+    string id = 1;
+}
+
+message ListMessageAttemptRequest {
+    optional string cursor = 1;
+    int32 limit = 2;
+    string appId = 3;
+    optional string msgId = 4;
+    optional string endpointId = 5;
+    repeated string eventTypes = 6;
+    optional string status = 7;
+}
+
+message ListMessageAttemptReply {
+    repeated MessageAttempt data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4;
+    string startCursor = 5;
+    int64 total = 6;
+}
+
+message ResendWebhookRequest {
+    string appId = 1;
+    string msgId = 2;
+    string endpointId = 3;
+}
+message ResendWebhookReply{
+    bool success = 1;
+}
+
+

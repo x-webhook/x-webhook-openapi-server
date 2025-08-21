@@ -1,0 +1,80 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+
+service AppService {
+    rpc Create (CreateAppRequest) returns (App) {}
+    rpc Retrieve(RetrieveAppRequest) returns (App) {}
+	rpc Update(UpdateAppRequest) returns (App) {}
+	rpc Delete(DeleteAppRequest) returns (DeleteAppReply) {}
+    rpc List(ListAppRequest) returns (ListAppReply) {}
+}
+
+message CreateAppRequest {
+    string name = 1 [(validate.rules).string.min_len = 1];
+    optional string uid = 2;
+    int32 ratelimit = 3;
+    string orgId = 4 [(validate.rules).string.min_len = 1];
+    string description = 5;
+    optional bytes metadata = 6;
+    optional string AuthType = 7;
+}
+
+message RetrieveAppRequest {
+    string idOrUid = 1 [(validate.rules).string.min_len = 1];
+    string orgId = 2 [(validate.rules).string.min_len = 1];
+}
+
+message UpdateAppRequest {
+    string idOrUid = 1 [(validate.rules).string.min_len = 1];
+    string orgId = 2 [(validate.rules).string.min_len = 1];
+    optional string uid = 3;
+    optional string name = 4;
+    optional int32 ratelimit = 5;
+    optional string description = 6;
+    optional bytes metadata = 7;
+    optional string AuthType = 8;
+}
+
+message DeleteAppRequest {
+    string idOrUid = 1 [(validate.rules).string.min_len = 1];
+    string orgId = 2 [(validate.rules).string.min_len = 1];
+}
+
+message DeleteAppReply {
+    bool success = 1;
+}
+
+message App {
+    string id = 1;
+    optional string uid = 2;
+    string name = 3;
+    int32 ratelimit = 4;
+    string orgId = 5;
+    string description = 6;
+    bytes metadata = 7;
+	google.protobuf.Timestamp createdAt = 8;
+    google.protobuf.Timestamp updatedAt = 9;
+    string AuthType = 10;
+}
+
+message ListAppRequest {
+    optional string cursor = 1; // cursor should imply direction, similar to prisma
+    int32 limit = 2;
+    optional string orgId = 3;
+}
+
+message ListAppReply {
+    repeated App data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4; 
+    string startCursor = 5;
+    int64 total = 6;
+}

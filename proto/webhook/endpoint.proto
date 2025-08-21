@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+import "validate/validate.proto";
+
+
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+
+service EndpointService {
+    rpc Create (CreateEndpointRequest) returns (Endpoint) {}
+    rpc Retrieve(RetrieveEndpointRequest) returns (Endpoint) {}
+	rpc Update(UpdateEndpointRequest) returns (Endpoint) {}
+	rpc Delete(DeleteEndpointRequest) returns (DeleteEndpointReply) {}
+    rpc List(ListEndpointRequest) returns (ListEndpointReply) {}
+}
+
+message CreateEndpointRequest {
+    string url = 1 [(validate.rules).string.pattern = "^https?://"];
+    optional string uid = 2;
+    string description = 3;
+	repeated string filterTypes = 4;
+    string secret = 5;
+    optional bytes metadata = 6;
+    string appId = 7 [(validate.rules).string.min_len = 1];
+    string orgId = 8;
+    int32 version = 9;
+    bool disabled = 10;
+    map<string, string> customHeaders = 11;
+    repeated string channels = 12;
+    bytes rules = 13;
+}
+
+message RetrieveEndpointRequest {
+    string appId = 1;
+    string idOrUid = 2;
+}
+
+message UpdateEndpointRequest {
+    string appId = 1;
+    string idOrUid = 2;
+    optional string url = 3 [(validate.rules).string.pattern = "^https?://"];
+    optional string uid = 4;
+    optional string description = 5;
+    repeated string filterTypes = 6;
+    optional string secret = 7;
+    optional bytes metadata = 8;
+    map<string, string> customHeaders = 9;
+    optional int32 version = 10;
+    optional bool disabled = 11;
+    repeated string channels = 12;
+    bytes rules = 13;
+}
+
+message DeleteEndpointRequest {
+    string appId = 1;
+    string idOrUid = 2;
+}
+
+message DeleteEndpointReply {
+    bool success = 1;
+}
+
+message Endpoint {
+    string id = 1;
+    optional string uid = 2;
+    string url = 3;
+    string description = 4;
+	repeated string filterTypes = 5;
+    string secret = 6;
+    bytes metadata = 7;
+    string appId = 8;
+    string orgId = 9;
+    int32 version = 10;
+    bool disabled = 11;
+    google.protobuf.Timestamp createdAt = 12;
+    google.protobuf.Timestamp updatedAt = 13;
+    map<string, string> customHeaders = 14;
+    repeated string channels = 15;
+    bytes rules = 16;
+}
+
+message ListEndpointRequest {
+    optional string cursor = 1; // cursor should imply direction, similar to prisma
+    int32 limit = 2;
+    optional string orgId = 3;
+    optional string appId = 4;
+}
+
+message ListEndpointReply {
+    repeated Endpoint data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4; 
+    string startCursor = 5;
+    int64 total = 6;
+}

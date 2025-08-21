@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package webhook;
+
+import "google/protobuf/timestamp.proto";
+
+
+option go_package = "dim.io/webhook/protoc-gen/webhook;webhook";
+
+service MessageService {
+    rpc Create (CreateMessageRequest) returns (Message) {}
+    rpc Retrieve(RetrieveMessageRequest) returns (Message) {}
+    rpc List(ListMessageRequest) returns (ListMessageReply) {}
+}
+
+message CreateMessageRequest {
+    string appId = 1;
+    string OrgId = 2;
+    string eventType = 3;
+    optional string eventId = 4;
+    bytes payload = 5;
+    int64 payloadRetentionPeriod = 6;
+    map<string,string> customHeaders = 7;
+    repeated string channels = 8;
+}
+
+message RetrieveMessageRequest {
+    string idOrUid = 1;
+    string orgId = 2;
+    string appId = 3;
+}
+
+message Message {
+    string id = 1;
+    string appId = 2;
+    string OrgId = 3;
+    string eventType = 4;
+    bytes payload = 5;
+    int64 payloadRetentionPeriod = 6;
+    google.protobuf.Timestamp timestamp = 7;
+    map<string,string> customHeaders = 8;
+    repeated string channels = 9;
+}
+
+message ListMessageRequest {
+    optional string cursor = 1; // cursor should imply direction, similar to prisma
+    int32 limit = 2;
+    string orgId = 3;
+    string appId = 4;
+    repeated string eventTypes = 5;
+    
+}
+
+
+message ListMessageReply {
+    repeated Message data = 1;
+    bool hasNext = 2;
+    bool hasPrev = 3;
+    string endCursor = 4; 
+    string startCursor = 5;
+    int64 total = 6;
+}

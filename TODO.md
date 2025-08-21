@@ -1,0 +1,1 @@
+### Generate OpenAPI SDKs for golang / nodejs(typescript) / Java / Python etc. using openapi generator
